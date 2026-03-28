@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+      <link rel="stylesheet" href="index.css">
+      <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <title>categories</title>
+
+    <style>
+        body{
+            background-color: #0d0d0d;
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+ <!-- Loading Overlay -->
+ <div id="loading" class="d-flex justify-content-center align-items-center position-fixed top-0 start-0 w-100 h-100 bg-black" style="z-index:2000;">
+  <div class="spinner-border text-light" role="status" style="width:3rem;height:3rem;">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+    <div class="container">
+        <div class="row g-4"></div>
+    </div>
+
+    <script>
+      $(document).ready(function(){
+        
+        // إظهار اللودينج
+        $("#loading").show();
+
+        $.ajax({
+          url: 'https://www.themealdb.com/api/json/v1/1/categories.php',
+          method: 'GET',
+          dataType: 'json',
+          success: function(response) {
+            const categories = response.categories;
+            const $row = $('.row');
+            $row.empty();
+
+            categories.forEach(category => {
+              $row.append(`
+                <div class="col-lg-3 col-md-6 col-sm-12 image-categories d-block">
+                  <a href="#" class="category-link" data-category="${encodeURIComponent(category.strCategory)}">
+                      <img src="${category.strCategoryThumb}" class="w-100" alt="">
+                      <div class="overlay-categories d-flex flex-column text-center">
+                          <h3 class="text-white text-l fw-bolder">${category.strCategory}</h3>
+                          <p class="text-white">${category.strCategoryDescription}</p>
+                      </div>
+                  </a>
+                </div>
+              `);
+            });
+
+            // إخفاء اللودينج بعد ما البيانات تيجي
+            $("#loading").fadeOut(500);
+          },
+          error: function(xhr, status, err) {
+            console.error('حصل خطأ في الطلب:', err);
+            $("#loading").fadeOut(500);
+          }
+        });
+
+        // التعامل مع الضغط على أي كاتيجوري
+        $(document).on("click", ".category-link", function(e) {
+          e.preventDefault();
+          const category = $(this).data("category");
+
+          $("#content").load("categName.html?category=" + category);
+          history.pushState({ page: "categName", category: category }, "", "categName?category=" + category);
+        });
+      });
+    </script>
+
+</body>
+</html>

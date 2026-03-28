@@ -1,0 +1,36 @@
+<div class="container">
+  <div class="row g-5">
+  </div>
+</div>
+
+<script>
+  $(document).ready(function(){
+    $.ajax({
+      url: 'https://www.themealdb.com/api/json/v1/1/list.php?a=list',
+      method: 'GET',
+      dataType: 'json',
+      success: function(response) {
+        const areas = response.meals;
+        const $row = $('.row');
+        $row.empty();
+
+        // هنا الكود الجديد
+        areas.forEach(area => {
+          $row.append(`
+            <div class="col-md-3 col-lg-3 col-sm-12">
+              <div class="text-center area-page">
+<a href="#" class="area-link" data-area="${area.strArea}">
+                  <i class="fa-solid fa-house-laptop fa-4x"></i>
+                  <h2>${area.strArea}</h2>
+                </a>
+              </div>
+            </div>
+          `);
+        });
+      },
+      error: function(xhr, status, err) {
+        console.error('حصل خطأ في الطلب:', err);
+      }
+    });
+  });
+</script>

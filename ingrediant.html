@@ -1,0 +1,105 @@
+<div class="container mt-5 ahamed">
+  <div class="row margin" id="ingredients-row"></div>
+</div>
+
+<script>
+// ================= Ingredients List =================
+$.ajax({
+  url: "https://www.themealdb.com/api/json/v1/1/list.php?i=list",
+  method: "GET",
+  dataType: "json",
+  success: function (response) {
+    const ingredients = response.meals;
+    const $row = $("#ingredients-row").empty();
+
+    ingredients.slice(0,24).forEach(item => {
+      $row.append(`
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <a href="#" class="ingredient-link" data-ingredient="${encodeURIComponent(item.strIngredient)}">
+            <div class="text-center margins">
+              <i class="fa-solid fa-drumstick-bite fa-4x"></i>
+              <h2 class="mb-1 fs-5">${item.strIngredient}</h2>
+              <p>${item.strDescription ? item.strDescription.slice(0,100) : ''}</p>
+            </div>
+          </a>
+        </div>
+      `);
+    });
+  },
+  error: function () {
+    console.error("حصل خطأ في جلب البيانات");
+  }
+});
+
+// ================= Click on Ingredient =================
+$(document).on("click", ".ingredient-link", function(e){
+  e.preventDefault();
+  const ingredient = $(this).data("ingredient");
+
+  // تحميل fragment صفحة الـ ingrdiantHome داخل #content
+  $("#content").load("ingrdiantHome.html", function(){
+    $.ajax({
+      url: `https://www.themealdb.com/api/json/v1/1/filter.php?i=${ingredient}`,
+      method: 'GET',
+      dataType: 'json',
+      success: function(res){
+        const $row = $('#mealsRow').empty();
+        res.meals.forEach(meal => {
+          $row.append(`
+            <div class="col-lg-3 col-md-6 col-sm-12 text-center mb-4">
+              <a href="#" class="meal-link d-block image-container" data-id="${meal.idMeal}">
+                <img src="${meal.strMealThumb}" class="img-fluid rounded mb-2" alt="${meal.strMeal}">
+                <h4 class="mt-2">${meal.strMeal}</h4>
+              </a>
+            </div>
+          `);
+        });
+      }
+    });
+  });
+
+  // pushState عشان Back Button يشتغل
+  history.pushState({ page: "ingrdiantHome", ingredient: ingredient }, "", "ingrdiantHome?name=" + ingredient);
+});
+
+// ================= Back Button & Popstate =================
+$(document).on("click", "#backBtn", function(){
+  history.back();
+});
+
+window.onpopstate = function(e){
+  if (!e.state) {
+    $("#content").load("home.html");
+    return;
+  }
+  switch(e.state.page){
+    case "ingrdiantHome":
+      const ingredient = e.state.ingredient;
+      $("#content").load("ingrdiantHome.html", function(){
+        $.ajax({
+          url: `https://www.themealdb.com/api/json/v1/1/filter.php?i=${ingredient}`,
+          method: 'GET',
+          dataType: 'json',
+          success: function(res){
+            const $row = $('#mealsRow').empty();
+            res.meals.forEach(meal => {
+              $row.append(`
+                <div class="col-lg-3 col-md-6 col-sm-12 text-center mb-4">
+                  <a href="#" class="meal-link d-block image-container" data-id="${meal.idMeal}">
+                    <img src="${meal.strMealThumb}" class="img-fluid rounded mb-2" alt="${meal.strMeal}">
+                    <h4 class="mt-2">${meal.strMeal}</h4>
+                  </a>
+                </div>
+              `);
+            });
+          }
+        });
+      });
+      break;
+    default:
+      $("#content").load(e.state.page + ".html");
+  }
+};
+
+
+</script>
